@@ -3,6 +3,7 @@ import { Settings, Users } from 'lucide-react';
 import SlotMachine from './components/SlotMachine';
 import SettingsPanel from './components/SettingsPanel';
 import SecretPanel from './components/SecretPanel';
+import Lever from './components/Lever';
 
 function App() {
   const [students, setStudents] = useState([]);
@@ -13,6 +14,7 @@ function App() {
   const [showSecretPanel, setShowSecretPanel] = useState(false);
   const [results, setResults] = useState([]);
   const [isSpinning, setIsSpinning] = useState(false);
+  const [isStopping, setIsStopping] = useState(false);
   
   // Triple click logic
   const titleClickCount = useRef(0);
@@ -62,12 +64,20 @@ function App() {
     }
 
     setIsSpinning(true);
+    setIsStopping(false);
     setResults([]); // Clear previous results
+  };
+
+  const handleStop = () => {
+    if (isSpinning && !isStopping) {
+      setIsStopping(true);
+    }
   };
 
   const onSpinComplete = (selectedStudents) => {
     setResults(selectedStudents);
     setIsSpinning(false);
+    setIsStopping(false);
   };
 
   return (
@@ -85,7 +95,7 @@ function App() {
         >
           🎰 랜덤 발표자 뽑기
         </h1>
-        <button className="btn-ghost" onClick={() => setShowSettings(true)} style={{ fontSize: '1.5rem' }}>
+        <button className="btn-ghost" onClick={() => setShowSettings(true)} style={{ fontSize: '1.5rem', opacity: isSpinning ? 0.5 : 1, pointerEvents: isSpinning ? 'none' : 'auto' }}>
           <Settings size={32} color="var(--text)" />
         </button>
       </header>
@@ -102,6 +112,7 @@ function App() {
           students={students} 
           extractCount={extractCount} 
           isSpinning={isSpinning}
+          isStopping={isStopping}
           onSpinComplete={onSpinComplete}
           secretQueue={secretQueue}
           setSecretQueue={setSecretQueue}
@@ -117,10 +128,14 @@ function App() {
           </button>
         )}
 
+        {isSpinning && !isStopping && (
+          <Lever onPull={handleStop} />
+        )}
+
       </main>
 
       {/* Modals */}
-      {showSettings && (
+      {showSettings && !isSpinning && (
         <SettingsPanel 
           students={students} 
           setStudents={setStudents}
